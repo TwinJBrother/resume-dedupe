@@ -1,7 +1,7 @@
 # Resume Dedupe
 
 [![build](https://github.com/TwinJBrother/resume-dedupe/actions/workflows/main.yml/badge.svg)](https://github.com/TwinJBrother/resume-dedupe/actions/workflows/main.yml)
-![Version](https://img.shields.io/badge/version-3.1.1-blue)
+![Version](https://img.shields.io/badge/version-3.1.2-blue)
 ![Jellyfin](https://img.shields.io/badge/Jellyfin-12.x-00a4dc)
 ![.NET](https://img.shields.io/badge/.NET-10.0-512bd4)
 
@@ -90,7 +90,7 @@ If you previously installed an older version manually, uninstall it first (or de
 2. Extract it into a new folder inside your Jellyfin plugins directory, e.g.:
 
    ```
-   <config>/plugins/ResumeDedupe_3.1.1.0/
+   <config>/plugins/ResumeDedupe_3.1.2.0/
    ├── Jellyfin.Plugin.ResumeDedupe.dll
    └── meta.json
    ```

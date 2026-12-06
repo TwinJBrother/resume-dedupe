@@ -8,6 +8,7 @@ using MediaBrowser.Model.Dto;
 using MediaBrowser.Model.Querying;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Abstractions;
 using Microsoft.AspNetCore.Mvc.Controllers;
 using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.Extensions.DependencyInjection;
@@ -332,8 +333,22 @@ public sealed class ResumeDedupeFilter(ILogger<ResumeDedupeFilter> log, IService
         return (type == typeof(ActionResult<QueryResult<BaseItemDto>>)
                 || type == typeof(QueryResult<BaseItemDto>)
                 || type == typeof(Task<ActionResult<QueryResult<BaseItemDto>>>))
-            && context.ActionArguments.ContainsKey("startIndex")
-            && context.ActionArguments.ContainsKey("limit");
+            && Declares(context.ActionDescriptor, "startIndex")
+            && Declares(context.ActionDescriptor, "limit");
+    }
+
+    // ActionArguments only holds parameters the client actually sent, so the action's declared parameters are checked instead.
+    private static bool Declares(ActionDescriptor action, string name)
+    {
+        foreach (var parameter in action.Parameters)
+        {
+            if (string.Equals(parameter.Name, name, StringComparison.OrdinalIgnoreCase))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /// <summary>
