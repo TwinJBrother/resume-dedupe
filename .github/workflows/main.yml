@@ -13,47 +13,39 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '10.0.x'
-      - name: Compilar
-        run: |
-          CSPROJ=$(find . -name ResumeDedupe.csproj | head -n 1)
-          echo "META=$(dirname "$CSPROJ")/meta.json" >> "$GITHUB_ENV"
-          dotnet publish "$CSPROJ" -c Release -o out --nologo -p:DebugType=none
-      - name: Empacotar e gerar o manifesto do Jellyfin
+      - name: Build
+        run: dotnet publish ResumeDedupe-plugin/ResumeDedupe/ResumeDedupe.csproj -c Release -o out --nologo -p:DebugType=none
+      - name: Package and generate the Jellyfin manifest
         env:
           REPO: ${{ github.repository }}
           OWNER: ${{ github.repository_owner }}
         run: |
           python3 - <<'PY'
-          import datetime, hashlib, json, os, zipfile
+          import datetime, hashlib, json, os, re, zipfile
 
-          meta = json.load(open(os.environ["META"], encoding="utf-8"))
-          ver = meta["version"]
+          src = "ResumeDedupe-plugin/ResumeDedupe/"
+          ver = re.search(r"<Version>([^<]+)</Version>", open(src + "ResumeDedupe.csproj").read())[1]
+          now = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+          meta = {**json.load(open(src + "meta.json", encoding="utf-8")), "version": ver, "timestamp": now}
           zip_name = f"ResumeDedupe_{ver}.zip"
 
           with zipfile.ZipFile(zip_name, "w", zipfile.ZIP_DEFLATED) as z:
               z.write("out/Jellyfin.Plugin.ResumeDedupe.dll", "Jellyfin.Plugin.ResumeDedupe.dll")
-              z.write(os.environ["META"], "meta.json")
+              z.writestr("meta.json", json.dumps(meta, indent=2))
 
-          md5 = hashlib.md5(open(zip_name, "rb").read()).hexdigest()
-          url = f"https://github.com/{os.environ['REPO']}/releases/download/v{ver}/{zip_name}"
           manifest = [{
-              "guid": meta["guid"],
-              "name": meta["name"],
-              "description": meta["description"],
-              "overview": meta["overview"],
+              **{k: meta[k] for k in ("guid", "name", "description", "overview", "category")},
               "owner": os.environ["OWNER"],
-              "category": meta["category"],
               "versions": [{
                   "version": ver,
                   "changelog": f"Resume Dedupe {ver}",
                   "targetAbi": meta["targetAbi"],
-                  "sourceUrl": url,
-                  "checksum": md5,
-                  "timestamp": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+                  "sourceUrl": f"https://github.com/{os.environ['REPO']}/releases/download/v{ver}/{zip_name}",
+                  "checksum": hashlib.md5(open(zip_name, "rb").read()).hexdigest(),
+                  "timestamp": now,
               }],
           }]
-          with open("manifest.json", "w", encoding="utf-8") as f:
-              json.dump(manifest, f, indent=2)
+          json.dump(manifest, open("manifest.json", "w", encoding="utf-8"), indent=2)
           print(json.dumps(manifest, indent=2))
 
           with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as env:
