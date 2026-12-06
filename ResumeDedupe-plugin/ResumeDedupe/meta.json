@@ -1,0 +1,12 @@
+{
+  "category": "General",
+  "guid": "7c1d9f4e-2b6a-4e0f-9a53-3d8b1c5e7a21",
+  "name": "Resume Dedupe",
+  "description": "One episode per series in Continue Watching, without repeating those series in Next Up. Server-side: works in Moonfin, Wholphin, AFinity and other clients.",
+  "overview": "Deduplicates Continue Watching and Next Up on the server.",
+  "owner": "local",
+  "targetAbi": "12.0.0.0",
+  "status": "Active",
+  "autoUpdate": false,
+  "assemblies": [ "Jellyfin.Plugin.ResumeDedupe.dll" ]
+}
